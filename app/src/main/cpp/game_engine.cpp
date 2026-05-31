@@ -30,7 +30,7 @@ constexpr int MAX_BRICKS = BRICK_COLS * BRICK_ROWS;
 constexpr int BRICK_PADDING = 8;
 
 /**
- * @brief   The total padding on the y-axis.
+ * @brief   The total padding on the x-axis.
  */
 constexpr float TOTAL_PAD = BRICK_PADDING * (BRICK_COLS + 1);
 
@@ -110,15 +110,13 @@ struct BreakoutPaddle
 
 /**
  * @brief   Describes the phase the game is currently in.
- *          Underlying type is uint32_t so the value maps cleanly to jint in JNI
- *          (values 0–2 are well within the signed 32-bit range).
  */
 enum class GamePhase : uint32_t
 {
-    Playing  = 0,   ///< Ball in play, input active.
-    Success  = 1,   ///< All bricks cleared; awaiting next-level input.
-    GameOver = 2,   ///< All lives lost; awaiting retry or exit.
-    Default  = 3    ///< Pre-init sentinel — set before nativeInit() is called.
+    Playing  = 0,
+    Success  = 1,
+    GameOver = 2,
+    Default  = 3
 };
 
 struct GameState
@@ -133,7 +131,7 @@ struct GameState
 
     int Lives = -1;
 
-    uint32_t Level = -1;
+    uint32_t Level = 0;
 
     int CollisionCount = -1;
 };
@@ -673,7 +671,7 @@ extern "C" {
     JNIEXPORT void JNICALL
     Java_com_breakout_game_GameView_nativeNextLevel(JNIEnv*, jobject)
     {
-        initLevel(GS.Level + 1, GS.Lives, GS.Score);
+        initLevel(static_cast<int>(GS.Level) + 1, GS.Lives, GS.Score);
     }
 
 }
